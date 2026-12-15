@@ -4,14 +4,33 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Rear Wing -->
     <path
         android:fillColor="#000000"
-        android:pathData="M54,19L60,28L54,30L48,28Z" />
+        android:pathData="M43,45 C37,37 32,29 29,22 C35,27 41,33 47,42 Z" />
     <path
         android:fillColor="#000000"
-        android:pathData="M42,32h24v5h-24z" />
+        android:pathData="M41,47 C34,40 29,34 26,28 C32,32 38,37 44,44 Z" />
+    <!-- Tail Feathers -->
     <path
         android:fillColor="#000000"
-        android:fillType="evenOdd"
-        android:pathData="M37,38L71,38L77,46L77,78L31,78L31,46Z M42,46h24v5.5h-18v4.5h14v5h-14v4.5h18v5.5h-24z" />
+        android:pathData="M56,66 C66,68 76,69 85,68 C78,72 67,73 57,70 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M55,68 C65,72 74,74 82,75 C74,77 64,76 54,72 Z" />
+    <!-- Head & Beak -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M20,41 C23,38 26,37 30,37 C34,33 39,34 43,38 L40,45 L29,43 C25,42 22,42 20,41 Z" />
+    <!-- Foreground Wing -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M45,45 C58,34 73,26 87,22 C79,29 67,37 52,47 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M47,46 C60,37 72,32 82,30 C74,36 63,43 51,49 Z" />
+    <!-- Integrated Ribbon "e" with negative-space cutout -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M37,54 C46,55 56,55 63,51 C67,48 66,42 60,40 C53,38 44,42 41,50 C38,58 43,69 54,73 C64,76 74,72 80,64 C74,69 65,71 57,68 C49,65 46,58 48,51 C50,45 55,43 59,44 C62,45 61,48 58,50 C52,52 44,52 37,51 Z" />
 </vector>
