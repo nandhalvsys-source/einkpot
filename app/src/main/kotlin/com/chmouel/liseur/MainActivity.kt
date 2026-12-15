@@ -75,6 +75,7 @@ import com.chmouel.liseur.vocabulary.VocabularyOccurrence
 import com.chmouel.liseur.vocabulary.VocabularyWordMenu
 import com.chmouel.liseur.vocabulary.VocabularyWordEditor
 import com.chmouel.liseur.ui.stats.ReadingStatsScreen
+import com.chmouel.liseur.ui.store.StoreScreen
 import com.chmouel.liseur.ui.stats.ReadingStatsViewModel
 import com.chmouel.liseur.ui.library.BookActionsSheet
 import com.chmouel.liseur.ui.library.BookFileActions
@@ -500,6 +501,10 @@ private fun LiseurApp(
     LaunchedEffect(pagerActive, backStack.toList()) {
         if (!pagerActive) return@LaunchedEffect
         when (backStack.toList()) {
+            listOf(Route.Library, Route.Store) -> {
+                swipeTabOverride = MainTab.STORE
+                Snapshot.withMutableSnapshot { backStack.pop() }
+            }
             listOf(Route.Library, Route.Stats) -> {
                 swipeTabOverride = MainTab.STATS
                 Snapshot.withMutableSnapshot { backStack.pop() }
@@ -523,6 +528,7 @@ private fun LiseurApp(
         Snapshot.withMutableSnapshot {
             when {
                 top == null || top == Route.Library -> when (currentSwipeTabState.value) {
+                    MainTab.STORE -> backStack.push(Route.Store)
                     MainTab.STATS -> backStack.push(Route.Stats)
                     MainTab.SETTINGS -> backStack.push(Route.Settings)
                     else -> Unit
@@ -558,15 +564,15 @@ private fun LiseurApp(
     }
     val onSwipeTabChanged: (MainTab) -> Unit = { tab ->
         swipeTabOverride = tab
-        if (tab != MainTab.STATS && tab != MainTab.SETTINGS) showLibraryTab(tab)
+        if (tab != MainTab.STORE && tab != MainTab.STATS && tab != MainTab.SETTINGS) showLibraryTab(tab)
     }
 
     val atLibraryRoot = backStack.toList() == listOf(Route.Library)
     val shownTab = when {
         pagerActive && atLibraryRoot -> {
-            // Stats and Settings have no LibraryScreen to set libraryBar, so always
+            // Store, Stats and Settings have no LibraryScreen to set libraryBar, so always
             // show the bar on those pages (also survives process death).
-            if (currentSwipeTab == MainTab.STATS || currentSwipeTab == MainTab.SETTINGS || tabs.libraryBar) {
+            if (currentSwipeTab == MainTab.STORE || currentSwipeTab == MainTab.STATS || currentSwipeTab == MainTab.SETTINGS || tabs.libraryBar) {
                 currentSwipeTab
             } else {
                 null
@@ -578,10 +584,10 @@ private fun LiseurApp(
     }
     val selectTab: (MainTab) -> Unit = { tab ->
         if (tab == shownTab) {
-            // Only the library screen scrolls back up; Stats and Settings stay put.
-            if (tab != MainTab.STATS && tab != MainTab.SETTINGS) tabs.topRequest++
+            // Only the library screen scrolls back up; Store, Stats and Settings stay put.
+            if (tab != MainTab.STORE && tab != MainTab.STATS && tab != MainTab.SETTINGS) tabs.topRequest++
         } else {
-            if (tab != MainTab.STATS && tab != MainTab.SETTINGS) showLibraryTab(tab)
+            if (tab != MainTab.STORE && tab != MainTab.STATS && tab != MainTab.SETTINGS) showLibraryTab(tab)
             if (Route.SettingsBackup in backStack) settingsZipBackup.close()
             // Remembered even without the pager, so reactivating it shows the
             // tab the user picked last.
@@ -594,9 +600,9 @@ private fun LiseurApp(
         }
     }
     val backOrHome: () -> Unit = {
-        if (pagerActive && atLibraryRoot && (currentSwipeTab == MainTab.STATS || currentSwipeTab == MainTab.SETTINGS)) {
+        if (pagerActive && atLibraryRoot && (currentSwipeTab == MainTab.STORE || currentSwipeTab == MainTab.STATS || currentSwipeTab == MainTab.SETTINGS)) {
             onSwipeTabChanged(MainTab.HOME)
-        } else if (shownTab == MainTab.STATS || shownTab == MainTab.SETTINGS) {
+        } else if (shownTab == MainTab.STORE || shownTab == MainTab.STATS || shownTab == MainTab.SETTINGS) {
             selectTab(MainTab.HOME)
         } else {
             back()
@@ -825,7 +831,8 @@ private fun LiseurApp(
                                 hasSeries = hasSeriesNow,
                                 eInk = eInk,
                                 onTabChanged = onSwipeTabChanged,
-                                userScrollEnabled = currentSwipeTabNow == MainTab.STATS ||
+                                userScrollEnabled = currentSwipeTabNow == MainTab.STORE ||
+                                    currentSwipeTabNow == MainTab.STATS ||
                                     currentSwipeTabNow == MainTab.SETTINGS ||
                                     tabs.libraryBar,
                                 modifier = Modifier.fillMaxSize(),
@@ -833,6 +840,12 @@ private fun LiseurApp(
                                 when (tab) {
                                     MainTab.HOME, MainTab.LIBRARY, MainTab.SERIES ->
                                         libraryRouteContent(tab)
+                                    MainTab.STORE -> {
+                                        StoreScreen(
+                                            bottomBarSpace = mainTabBarSpace(),
+                                            onImportDownloadedBook = { uri -> sharedVm.importBook(uri) },
+                                        )
+                                    }
                                     MainTab.STATS -> {
                                         val model: ReadingStatsViewModel = viewModel(
                                             factory = ReadingStatsViewModel.factory(),
@@ -958,6 +971,14 @@ private fun LiseurApp(
                                     ctx?.let { sync.flushPending(it, note.id) }
                                 }
                             },
+                        )
+                    }
+
+                    Route.Store -> {
+                        val storeVm: LibraryViewModel = viewModel(factory = LibraryViewModel.Factory)
+                        StoreScreen(
+                            bottomBarSpace = if (shownTab != null) mainTabBarSpace() else 0.dp,
+                            onImportDownloadedBook = { uri -> storeVm.importBook(uri) },
                         )
                     }
 

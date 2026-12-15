@@ -24,11 +24,13 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.LocalLibrary
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocalLibrary
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -57,7 +59,7 @@ import com.chmouel.liseur.ui.LocalEInk
 import com.chmouel.liseur.ui.theme.homePalette
 
 /** The destinations of the bottom bar. Home, Library and Series are three views of the library screen. */
-enum class MainTab { HOME, LIBRARY, SERIES, STATS, SETTINGS }
+enum class MainTab { HOME, LIBRARY, SERIES, STORE, STATS, SETTINGS }
 
 /**
  * What the bar shares with the library screen, which draws three of its
@@ -91,6 +93,7 @@ fun rememberMainTabsState(): MainTabsState = rememberSaveable(saver = MainTabsSt
 // Copied first: a snapshot state list does not compare equal to a plain list.
 fun List<Route>.mainTab(library: MainTab): MainTab? = when (toList()) {
     listOf(Route.Library) -> library
+    listOf(Route.Library, Route.Store) -> MainTab.STORE
     listOf(Route.Library, Route.Stats) -> MainTab.STATS
     listOf(Route.Library, Route.Settings) -> MainTab.SETTINGS
     else -> null
@@ -99,6 +102,7 @@ fun List<Route>.mainTab(library: MainTab): MainTab? = when (toList()) {
 /** Puts the stack at [tab]'s root, in one step so the display never sees it empty. */
 fun MutableList<Route>.selectTab(tab: MainTab) {
     val target = when (tab) {
+        MainTab.STORE -> listOf(Route.Library, Route.Store)
         MainTab.STATS -> listOf(Route.Library, Route.Stats)
         MainTab.SETTINGS -> listOf(Route.Library, Route.Settings)
         MainTab.HOME, MainTab.LIBRARY, MainTab.SERIES -> listOf(Route.Library)
@@ -129,7 +133,7 @@ fun MainTabBar(
 ) {
     val eInk = LocalEInk.current
     val palette = homePalette()
-    val shape = RoundedCornerShape(28.dp)
+    val shape = MaterialTheme.shapes.large
     Surface(
         shape = shape,
         color = palette?.tabBar ?: MaterialTheme.colorScheme.surface,
@@ -169,7 +173,7 @@ private fun TabItem(
 ) {
     val eInk = LocalEInk.current
     val palette = homePalette()
-    val shape = RoundedCornerShape(22.dp)
+    val shape = MaterialTheme.shapes.medium
     val tint = when {
         eInk -> MaterialTheme.colorScheme.onSurface
         selected -> palette?.onTabSelected ?: MaterialTheme.colorScheme.onSecondaryContainer
@@ -216,6 +220,7 @@ private val MainTab.label: Int
         MainTab.HOME -> R.string.library_style_home
         MainTab.LIBRARY -> R.string.library_tab_library
         MainTab.SERIES -> R.string.home_tile_series
+        MainTab.STORE -> R.string.tab_store
         MainTab.STATS -> R.string.tab_stats
         MainTab.SETTINGS -> R.string.settings
     }
@@ -224,6 +229,7 @@ private fun MainTab.icon(selected: Boolean): ImageVector = when (this) {
     MainTab.HOME -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
     MainTab.LIBRARY -> if (selected) Icons.Filled.LocalLibrary else Icons.Outlined.LocalLibrary
     MainTab.SERIES -> if (selected) Icons.Filled.Layers else Icons.Outlined.Layers
+    MainTab.STORE -> if (selected) Icons.Filled.ShoppingBag else Icons.Outlined.ShoppingBag
     MainTab.STATS -> if (selected) Icons.Filled.BarChart else Icons.Outlined.BarChart
     MainTab.SETTINGS -> if (selected) Icons.Filled.Settings else Icons.Outlined.Settings
 }
