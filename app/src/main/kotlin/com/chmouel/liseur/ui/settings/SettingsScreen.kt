@@ -553,9 +553,14 @@ private fun AppUpdateDialog(onDismiss: () -> Unit) {
                 release?.let { rel ->
                     if (rel.notes.isNotBlank()) {
                         Text(
-                            text = rel.notes.take(240),
+                            text = "What's new:",
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                        Text(
+                            text = rel.notes.take(800),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
                         )
                     }
                 }
