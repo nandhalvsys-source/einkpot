@@ -2,15 +2,12 @@ name: Einkpot APK Release
 
 on:
   push:
-    tags:
-      - "einkpot-v*"
+    branches:
+      - main
+    paths-ignore:
+      - "docs/**"
+      - "*.md"
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag (e.g. v0.38.1)"
-        required: true
-        default: "v0.38.1"
-        type: string
 
 permissions:
   contents: write
@@ -38,7 +35,7 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: v0.38.${{ github.run_number }}
         run: |
           APK="app/build/outputs/apk/foss/debug/app-foss-debug.apk"
           PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
