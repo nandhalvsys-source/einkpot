@@ -215,6 +215,7 @@ import com.chmouel.liseur.vocabulary.scheduleVocabulary
 fun LibraryScreen(
     state: LibraryUiState,
     onAddBook: () -> Unit,
+    onSaveWebArticle: (String) -> Unit = {},
     onAddFolder: () -> Unit,
     onBookSelected: (Book) -> Unit,
     /** Opens [Book] to play the listening paused in it, as Continue listening asks. */
@@ -734,51 +735,12 @@ fun LibraryScreen(
                                 style = MaterialTheme.typography.titleLarge,
                             )
                         } else {
-                            val eInk = LocalEInk.current
-                            val tileShape = RoundedCornerShape(percent = 25)
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clickable { scrollCurrentToTop() },
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Surface(
-                                    shape = tileShape,
-                                    color = if (eInk) {
-                                        MaterialTheme.colorScheme.surface
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
-                                    },
-                                    border = BorderStroke(
-                                        width = 1.dp,
-                                        color = if (eInk) {
-                                            MaterialTheme.colorScheme.outlineVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant.copy(
-                                                alpha = if (darkMark) 0.5f else 0.6f,
-                                            )
-                                        },
-                                    ),
-                                    modifier = Modifier
-                                        .height(tileHeight)
-                                        .aspectRatio(BRAND_TILE_ASPECT),
-                                ) {
-                                    Image(
-                                        painter = painterResource(
-                                            if (darkMark) {
-                                                R.drawable.ic_brand_emblem_night_transparent
-                                            } else {
-                                                R.drawable.ic_brand_emblem_transparent
-                                            },
-                                        ),
-                                        contentDescription = null,
-                                        contentScale = ContentScale.Fit,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(if (darkMark) (if (wide) 4.dp else 2.dp) else 0.dp),
-                                    )
-                                }
-                                Spacer(Modifier.width(if (wide) 16.dp else 12.dp))
                                 Column(Modifier.weight(1f)) {
                                     // With the tabs, the bar names the tab, so
                                     // Home and Library never look like one screen.
@@ -836,6 +798,38 @@ fun LibraryScreen(
                             )
                         }
                         var addMenuOpen by remember { mutableStateOf(false) }
+                        var webArticleDialogOpen by remember { mutableStateOf(false) }
+                        if (webArticleDialogOpen) {
+                            var articleUrl by remember { mutableStateOf("") }
+                            AlertDialog(
+                                onDismissRequest = { webArticleDialogOpen = false },
+                                title = { Text("Save Web Article") },
+                                text = {
+                                    OutlinedTextField(
+                                        value = articleUrl,
+                                        onValueChange = { articleUrl = it },
+                                        label = { Text("Article URL (https://...)") },
+                                        singleLine = true,
+                                    )
+                                },
+                                confirmButton = {
+                                    TextButton(
+                                        onClick = {
+                                            val u = articleUrl.trim()
+                                            if (u.isNotEmpty()) {
+                                                onSaveWebArticle(u)
+                                            }
+                                            webArticleDialogOpen = false
+                                        },
+                                    ) { Text("Save as EPUB") }
+                                },
+                                dismissButton = {
+                                    TextButton(onClick = { webArticleDialogOpen = false }) {
+                                        Text(stringResource(android.R.string.cancel))
+                                    }
+                                },
+                            )
+                        }
                         Box {
                             IconButton(onClick = { addMenuOpen = true }) {
                                 Icon(
@@ -871,6 +865,19 @@ fun LibraryScreen(
                                     onClick = {
                                         addMenuOpen = false
                                         onAddBook()
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Save Web Article (URL)") },
+                                    leadingIcon = {
+                                        Icon(
+                                            Icons.Outlined.CloudDownload,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    onClick = {
+                                        addMenuOpen = false
+                                        webArticleDialogOpen = true
                                     },
                                 )
                                 // Below the line because it is a

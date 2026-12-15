@@ -10,10 +10,13 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import com.chmouel.liseur.data.settings.AppThemeStyle
 import com.chmouel.liseur.data.settings.ReaderTheme
 import com.chmouel.liseur.data.settings.ThemeMode
 
@@ -223,8 +226,13 @@ fun ThemeMode.isDark(): Boolean = isDark(isSystemInDarkTheme())
  * lightnesses of the same palette — which is what painting chrome on a
  * reading page needs — starts here.
  */
-internal fun palettePairFor(eInk: EInkPalette): PalettePair =
-    if (eInk == EInkPalette.MONOCHROME) MonoPalette else BrandPalette
+internal val LocalAppThemeStyle = staticCompositionLocalOf { AppThemeStyle.Default }
+
+internal fun palettePairFor(
+    eInk: EInkPalette,
+    style: AppThemeStyle = AppThemeStyle.Default,
+): PalettePair =
+    if (eInk == EInkPalette.MONOCHROME) MonoPalette else presetPaletteFor(style)
 
 /**
  * Whether this configuration takes its colours from the wallpaper.
@@ -250,12 +258,9 @@ private fun schemeFor(
     dark: Boolean,
     eInk: EInkPalette,
     dynamicColor: Boolean,
+    style: AppThemeStyle = AppThemeStyle.Default,
 ): ColorScheme {
-    val context = LocalContext.current
-    if (usesWallpaperColours(eInk, dynamicColor)) {
-        return if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    }
-    return palettePairFor(eInk).at(dark)
+    return palettePairFor(eInk, style).at(dark)
 }
 
 /**
@@ -290,6 +295,7 @@ fun LiseurTheme(
     // Wallpaper colours where the system offers them; the palette above
     // is the fallback, and what you get back by turning this off.
     dynamicColor: Boolean = dynamicColorAvailable,
+    appThemeStyle: AppThemeStyle = AppThemeStyle.Default,
     // Electronic paper never uses wallpaper-derived colours: its useful
     // palette must be stable and small. A colour panel keeps Liseur's own
     // restrained accents; a monochrome one spends the full range on contrast.
@@ -313,7 +319,7 @@ fun LiseurTheme(
     val context = LocalContext.current
     val palette = eInkPalette(eInk, colorEInk)
     val colorScheme = if (readingPage != null) {
-        val pair = palettePairFor(palette)
+        val pair = palettePairFor(palette, appThemeStyle)
         readingColorScheme(
             light = pair.light,
             dark = pair.dark,
@@ -322,13 +328,22 @@ fun LiseurTheme(
             customAccent = customAccent,
         )
     } else {
-        schemeFor(dark = darkTheme, eInk = palette, dynamicColor = dynamicColor)
+        schemeFor(
+            dark = darkTheme,
+            eInk = palette,
+            dynamicColor = dynamicColor,
+            style = appThemeStyle,
+        )
     }
 
     val typography = remember { liseurTypography(literataFamily(context.assets)) }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = typography,
-        content = content,
-    )
+    val shapes = remember(appThemeStyle) { shapesFor(appThemeStyle) }
+    CompositionLocalProvider(LocalAppThemeStyle provides appThemeStyle) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            shapes = shapes,
+            typography = typography,
+            content = content,
+        )
+    }
 }

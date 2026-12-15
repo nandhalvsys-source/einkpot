@@ -61,6 +61,25 @@ enum class ThemeMode(val id: String) {
     }
 }
 
+/** Visual style preset for the app chrome, surfaces, and accents. */
+enum class AppThemeStyle(val id: String, val displayName: String) {
+    NEO_BRUTALIST_SWISS("neo_brutalist_swiss", "Neo-Brutalist Swiss"),
+    SWISS_NEWSPAPER("swiss_newspaper", "Swiss Newspaper"),
+    INDUSTRIAL_FIELD("industrial_field", "Industrial Field"),
+    RETRO_HIFI("retro_hifi", "Retro Hi-Fi"),
+    CYBER_DECK("cyber_deck", "Cyber-Deck"),
+    OBSIDIAN_COBALT("obsidian_cobalt", "Obsidian & Cobalt"),
+    AMOLED_MONOCHROME("amoled_monochrome", "AMOLED Monochrome"),
+    GRAPHITE_STEEL("graphite_steel", "Graphite & Steel"),
+    ;
+
+    companion object {
+        val Default = NEO_BRUTALIST_SWISS
+
+        fun fromId(id: String?): AppThemeStyle = entries.firstOrNull { it.id == id } ?: Default
+    }
+}
+
 /**
  * Whether the app draws for an electronic paper screen.
  *
@@ -400,6 +419,7 @@ data class CardStamp(
 
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.Default,
+    val appThemeStyle: AppThemeStyle = AppThemeStyle.Default,
     val dynamicColor: Boolean = true,
     val cardStamp: CardStamp? = null,
     val volumeKeyMode: VolumeKeyMode = VolumeKeyMode.Default,
@@ -604,6 +624,7 @@ class AppSettingsRepository(
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val APP_THEME_STYLE = stringPreferencesKey("app_theme_style")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val CARD_STAMP = stringPreferencesKey("support_card_stamp")
         val LEGACY_VOLUME_KEYS = booleanPreferencesKey("volume_keys_turn_pages")
@@ -733,6 +754,7 @@ class AppSettingsRepository(
     val settings: Flow<AppSettings> = store.data.map { p ->
         AppSettings(
             themeMode = ThemeMode.fromId(p[Keys.THEME_MODE]),
+            appThemeStyle = AppThemeStyle.fromId(p[Keys.APP_THEME_STYLE]),
             dynamicColor = p[Keys.DYNAMIC_COLOR] ?: true,
             cardStamp = CardStamp.decode(p[Keys.CARD_STAMP]),
             volumeKeyMode = p.volumeKeyMode(),
@@ -902,6 +924,10 @@ class AppSettingsRepository(
 
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[Keys.THEME_MODE] = mode.id }
+    }
+
+    suspend fun setAppThemeStyle(style: AppThemeStyle) {
+        store.edit { it[Keys.APP_THEME_STYLE] = style.id }
     }
 
     suspend fun setStatsRange(range: StatsRange) {
@@ -1576,7 +1602,7 @@ class AppSettingsRepository(
 }
 
 internal val APP_BACKUP_TYPES = mapOf(
-    "theme_mode" to BackupValueType.STRING, "dynamic_color" to BackupValueType.BOOLEAN,
+    "theme_mode" to BackupValueType.STRING, "app_theme_style" to BackupValueType.STRING, "dynamic_color" to BackupValueType.BOOLEAN,
     "volume_keys_turn_pages" to BackupValueType.BOOLEAN, "volume_keys_mode" to BackupValueType.STRING,
     "tap_zones" to BackupValueType.STRING, "tap_side_width" to BackupValueType.INT,
     "pinch_to_resize" to BackupValueType.BOOLEAN, "edge_brightness" to BackupValueType.STRING,

@@ -31,23 +31,33 @@ import androidx.compose.material.icons.outlined.SpaceDashboard
 import androidx.compose.material.icons.outlined.TextFormat
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.chmouel.liseur.data.update.AppUpdater
+import com.chmouel.liseur.data.update.UpdateCheckResult
+import com.chmouel.liseur.data.update.UpdateRelease
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -75,6 +85,7 @@ import com.chmouel.liseur.data.remote.PositionSyncStatus
 import com.chmouel.liseur.data.remote.ServerKind
 import com.chmouel.liseur.data.remote.SyncFailure
 import com.chmouel.liseur.data.settings.AppSettings
+import com.chmouel.liseur.data.settings.AppThemeStyle
 import com.chmouel.liseur.data.settings.ReaderThemeChoice
 import com.chmouel.liseur.data.settings.ThemeMode
 import com.chmouel.liseur.domain.LibraryLayout
@@ -103,6 +114,7 @@ fun SettingsScreen(
     readingThemeChoice: ReaderThemeChoice,
     dynamicColorAvailable: Boolean,
     onThemeMode: (ThemeMode) -> Unit,
+    onAppThemeStyle: (AppThemeStyle) -> Unit = {},
     onDynamicColor: (Boolean) -> Unit,
     onLibraryScope: (LibraryScope) -> Unit = {},
     onLibraryLayout: (LibraryLayout) -> Unit = {},
@@ -188,6 +200,14 @@ fun SettingsScreen(
                         onSelected = onThemeMode,
                         modifier = Modifier.settingsAnchor(SettingsEntries.Theme),
                         icon = { Icon(Icons.Outlined.Contrast, contentDescription = null) },
+                    )
+                    RowDivider()
+                    ChipRow(
+                        title = "Theme Style",
+                        options = AppThemeStyle.entries,
+                        selected = settings.appThemeStyle,
+                        label = { it.displayName },
+                        onSelected = onAppThemeStyle,
                     )
                     RowDivider()
                     ChipRow(
@@ -405,16 +425,6 @@ fun SettingsScreen(
                     expanded = advancedOpen,
                     onExpandedChange = { advancedOpen = it },
                 ) {
-                    if (dynamicColorAvailable) {
-                        SwitchRow(
-                            title = stringResource(R.string.settings_dynamic_color),
-                            subtitle = stringResource(R.string.settings_dynamic_color_detail),
-                            checked = settings.dynamicColor,
-                            onCheckedChange = onDynamicColor,
-                            modifier = Modifier.settingsAnchor(SettingsEntries.DynamicColor),
-                        )
-                        RowDivider()
-                    }
                     AppLanguageRow(
                         selected = appLanguage,
                         onSelected = onAppLanguage,
@@ -453,6 +463,17 @@ fun SettingsScreen(
                 }
 
                 SettingsGroup(stringResource(R.string.settings_about)) {
+                    var updateDialogOpen by remember { mutableStateOf(false) }
+                    ConnectionRow(
+                        icon = { Icon(Icons.Outlined.CloudDownload, contentDescription = null) },
+                        title = "Check for Updates",
+                        subtitle = "Download & install APK from your update URL",
+                        onClick = { updateDialogOpen = true },
+                    )
+                    if (updateDialogOpen) {
+                        AppUpdateDialog(onDismiss = { updateDialogOpen = false })
+                    }
+                    RowDivider()
                     ConnectionRow(
                         icon = { Icon(Icons.Outlined.Info, contentDescription = null) },
                         title = stringResource(R.string.about_open),
@@ -488,6 +509,112 @@ fun SettingsScreen(
             onDismiss = { choosingStyle = false },
         )
     }
+}
+
+@Composable
+private fun AppUpdateDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var feedUrl by remember { mutableStateOf(AppUpdater.getFeedUrl(context)) }
+    var checking by remember { mutableStateOf(false) }
+    var downloading by remember { mutableStateOf(false) }
+    var progress by remember { mutableFloatStateOf(0f) }
+    var statusText by remember { mutableStateOf<String?>(null) }
+    var release by remember { mutableStateOf<UpdateRelease?>(null) }
+
+    AlertDialog(
+        onDismissRequest = { if (!downloading) onDismiss() },
+        title = { Text("App Updates") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    text = "Current: v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = feedUrl,
+                    onValueChange = { feedUrl = it },
+                    label = { Text("Update JSON or GitHub Release URL") },
+                    placeholder = { Text("https://.../version.json") },
+                    singleLine = true,
+                    enabled = !checking && !downloading,
+                )
+                if (downloading) {
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text("Downloading APK... ${(progress * 100).toInt()}%", style = MaterialTheme.typography.bodySmall)
+                }
+                statusText?.let { msg ->
+                    Text(msg, style = MaterialTheme.typography.bodySmall)
+                }
+                release?.let { rel ->
+                    if (rel.notes.isNotBlank()) {
+                        Text(
+                            text = rel.notes.take(240),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            val found = release
+            if (found != null && found.isNewer) {
+                Button(
+                    enabled = !downloading,
+                    onClick = {
+                        downloading = true
+                        progress = 0f
+                        statusText = null
+                        scope.launch {
+                            val file = AppUpdater.downloadApk(context, found.apkUrl) { progress = it }
+                            downloading = false
+                            if (file != null) {
+                                AppUpdater.installApk(context, file)
+                                onDismiss()
+                            } else {
+                                statusText = "Download failed"
+                            }
+                        }
+                    },
+                ) { Text("Download & Install") }
+            } else {
+                Button(
+                    enabled = !checking && !downloading,
+                    onClick = {
+                        AppUpdater.setFeedUrl(context, feedUrl)
+                        checking = true
+                        statusText = "Checking..."
+                        release = null
+                        scope.launch {
+                            when (val res = AppUpdater.checkForUpdate(feedUrl)) {
+                                is UpdateCheckResult.Error -> statusText = res.message
+                                is UpdateCheckResult.Success -> {
+                                    release = res.release
+                                    statusText = if (res.release.isNewer) {
+                                        "Update available: v${res.release.versionName}"
+                                    } else {
+                                        "You're on the latest version (v${res.release.versionName})."
+                                    }
+                                }
+                            }
+                            checking = false
+                        }
+                    },
+                ) { Text("Check") }
+            }
+        },
+        dismissButton = {
+            TextButton(
+                enabled = !downloading,
+                onClick = onDismiss,
+            ) { Text(stringResource(android.R.string.cancel)) }
+        },
+    )
 }
 
 private val ThemeMode.label: Int

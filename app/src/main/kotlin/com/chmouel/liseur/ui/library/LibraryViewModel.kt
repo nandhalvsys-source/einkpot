@@ -2122,6 +2122,22 @@ class LibraryViewModel(
         }
     }
 
+    fun importWebArticle(url: String) {
+        viewModelScope.launch {
+            when (val result = library.importWebArticle(url)) {
+                is ImportResult.Added -> {
+                    result.book.openableUri()?.let {
+                        _openImported.value = ImportedOpen(it, result.book.url)
+                    }
+                }
+                is ImportResult.AlreadyShelved -> {
+                    _alreadyShelved.value = result.book
+                }
+                else -> {}
+            }
+        }
+    }
+
     private val _openingSample = MutableStateFlow(false)
     val openingSample: StateFlow<Boolean> = _openingSample.asStateFlow()
 

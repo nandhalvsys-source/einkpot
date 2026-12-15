@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Signal Red nib / ink drop above collar -->
+    <path
+        android:fillColor="#E11D48"
+        android:pathData="M54,19L60,28L54,30L48,28Z" />
+    <!-- Inkpot collar -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M42,32h24v5h-24z" />
+    <!-- Inkpot body -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M37,38L71,38L77,46L77,78L31,78L31,46Z" />
+    <!-- Bold geometric E carved inside the inkpot -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,46h24v5.5h-18v4.5h14v5h-14v4.5h18v5.5h-24z" />
+</vector>

@@ -9,5 +9,5 @@
          that changes under the user is worse than one that does not match the
          wallpaper — so there is no night value here. Anything drawn in Compose
          picks its own cut instead. -->
-    <color name="logo_field">#1B6CA8</color>
+    <color name="logo_field">#F4F4F0</color>
 </resources>

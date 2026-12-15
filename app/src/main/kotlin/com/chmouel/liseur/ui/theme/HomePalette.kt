@@ -89,5 +89,6 @@ val DarkHomePalette = HomePalette(
 @Composable
 fun homePalette(): HomePalette? {
     if (LocalEInk.current) return null
-    return if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) DarkHomePalette else LightHomePalette
+    val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    return presetHomePaletteFor(LocalAppThemeStyle.current, dark)
 }

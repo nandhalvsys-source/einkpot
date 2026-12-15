@@ -241,6 +241,7 @@ class MainActivity : ComponentActivity() {
                     // lifted from the wallpaper. The central e-ink policy
                     // below therefore takes precedence over dynamic colour.
                     dynamicColor = settings.dynamicColor,
+                    appThemeStyle = settings.appThemeStyle,
                     eInk = LocalEInk.current,
                     colorEInk = settings.colorEInk,
                 ) {
@@ -608,6 +609,7 @@ private fun LiseurApp(
             readingThemeChoice = readerPrefs.themeChoice,
             dynamicColorAvailable = dynamicColorAvailable,
             onThemeMode = { scope.launch { repository.setThemeMode(it) } },
+            onAppThemeStyle = { scope.launch { repository.setAppThemeStyle(it) } },
             onDynamicColor = { scope.launch { repository.setDynamicColor(it) } },
             onLibraryLayout = library::setLayout,
             books = libraryState.books,
@@ -1948,7 +1950,23 @@ private fun LibraryRoute(
                 translateReady,
             )
         },
-        onAddBook = { openBook.launchPicker(context, arrayOf("application/epub+zip")) },
+        onAddBook = {
+            openBook.launchPicker(
+                context,
+                arrayOf(
+                    "application/epub+zip",
+                    "application/pdf",
+                    "application/vnd.comicbook+zip",
+                    "application/x-cbz",
+                    "audio/mpeg",
+                    "audio/mp4",
+                    "audio/x-m4a",
+                    "audio/ogg",
+                    "audio/flac",
+                ),
+            )
+        },
+        onSaveWebArticle = { url -> viewModel.importWebArticle(url) },
         onAddFolder = { addFolder.launchPicker(context, null) },
         onBookSelected = { book ->
             book.openableUri()?.let {

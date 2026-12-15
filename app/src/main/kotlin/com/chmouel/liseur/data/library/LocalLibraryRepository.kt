@@ -4,7 +4,15 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color as AndroidColor
+import android.graphics.pdf.PdfRenderer
+import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.ParcelFileDescriptor
+import com.chmouel.liseur.reader.AudioKind
+import com.chmouel.liseur.reader.DocumentKind
+import java.util.zip.ZipInputStream
 import com.chmouel.liseur.data.remote.BOOK_HEADER_BYTES
 import com.chmouel.liseur.data.remote.isHtmlBookResponse
 import java.io.IOException
@@ -282,6 +290,11 @@ class LocalLibraryRepository(
         indexBook(url, source = null)
             ?.let { ImportResult.Added(it) }
             ?: ImportResult.Failed
+    }
+
+    suspend fun importWebArticle(url: String): ImportResult {
+        val file = ArticleClipper.clipToEpub(context, url) ?: return ImportResult.Failed
+        return importBook(Uri.fromFile(file))
     }
 
     suspend fun importSampleBook(locale: Locale = Locale.getDefault()): ImportResult {
@@ -1223,6 +1236,12 @@ class LocalLibraryRepository(
         modifiedAt: Long? = null,
         sizeBytes: Long? = null,
     ): Book? {
+        DocumentKind.detect(context, url.toString())?.let { kind ->
+            return indexDocumentBook(url, source, modifiedAt, kind)
+        }
+        if (AudioKind.isAudio(context, url.toString())) {
+            return indexAudioBook(url, source, modifiedAt)
+        }
         val asset = assetRetriever.retrieve(url).getOrElse { return null }
         val publication = publicationOpener.open(asset, allowUserInteraction = false)
             .getOrElse {
@@ -1261,6 +1280,160 @@ class LocalLibraryRepository(
         } finally {
             publication.close()
         }
+    }
+
+    private suspend fun indexDocumentBook(
+        url: AbsoluteUrl,
+        source: String?,
+        modifiedAt: Long?,
+        kind: DocumentKind,
+    ): Book? = withContext(Dispatchers.IO) {
+        val uri = Uri.parse(url.toString())
+        val rawName = DocumentKind.queryDisplayName(context, uri)
+            ?: url.filename
+            ?: "Document"
+        val title = rawName.substringBeforeLast('.').ifBlank { rawName }
+        val coverPath = saveDocumentCover(uri, url.toString(), kind)
+        val book = Book(
+            url = url.toString(),
+            title = title,
+            author = kind.name,
+            fileTitle = title,
+            fileAuthor = kind.name,
+            coverPath = coverPath,
+            source = source,
+            addedAt = System.currentTimeMillis(),
+            lastOpenedAt = null,
+            fileModifiedAt = modifiedAt,
+            workId = workIdOf(null, title, kind.name),
+            identityAuthor = kind.name,
+        )
+        val id = bookDao.upsert(book)
+        book.copy(id = id, fileMetadataChecked = true)
+    }
+
+    private suspend fun indexAudioBook(
+        url: AbsoluteUrl,
+        source: String?,
+        modifiedAt: Long?,
+    ): Book? = withContext(Dispatchers.IO) {
+        val uri = Uri.parse(url.toString())
+        val fallbackTitle = (DocumentKind.queryDisplayName(context, uri) ?: url.filename ?: "Audiobook")
+            .substringBeforeLast('.')
+        var title = fallbackTitle
+        var author = "Audiobook"
+        var coverPath: String? = null
+        runCatching {
+            val mmr = MediaMetadataRetriever()
+            if (uri.scheme == "file" && uri.path != null) {
+                mmr.setDataSource(uri.path)
+            } else {
+                mmr.setDataSource(context, uri)
+            }
+            mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)?.takeIf { it.isNotBlank() }?.let {
+                title = it
+            }
+            (mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
+                ?: mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST))
+                ?.takeIf { it.isNotBlank() }
+                ?.let { author = it }
+            mmr.embeddedPicture?.let { bytes ->
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                if (bmp != null) {
+                    val file = coverFile(url.toString())
+                    file.parentFile?.mkdirs()
+                    file.outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+                    coverPath = file.absolutePath
+                }
+            }
+            mmr.release()
+        }
+        val book = Book(
+            url = url.toString(),
+            title = title,
+            author = author,
+            fileTitle = title,
+            fileAuthor = author,
+            coverPath = coverPath,
+            source = source,
+            addedAt = System.currentTimeMillis(),
+            lastOpenedAt = null,
+            fileModifiedAt = modifiedAt,
+            workId = workIdOf(null, title, author),
+            identityAuthor = author,
+        )
+        val id = bookDao.upsert(book)
+        book.copy(id = id, fileMetadataChecked = true)
+    }
+
+    private fun saveDocumentCover(uri: Uri, identity: String, kind: DocumentKind): String? {
+        val file = coverFile(identity)
+        file.parentFile?.mkdirs()
+        val bitmap: Bitmap? = runCatching {
+            when (kind) {
+                DocumentKind.PDF -> {
+                    val pfd = when (uri.scheme) {
+                        "file" -> uri.path?.let { ParcelFileDescriptor.open(File(it), ParcelFileDescriptor.MODE_READ_ONLY) }
+                        else -> context.contentResolver.openFileDescriptor(uri, "r")
+                    } ?: return null
+                    pfd.use {
+                        PdfRenderer(it).use { renderer ->
+                            if (renderer.pageCount <= 0) return null
+                            renderer.openPage(0).use { page ->
+                                val width = 480
+                                val height = (page.height.toFloat() / page.width.coerceAtLeast(1) * width).toInt().coerceAtLeast(1)
+                                Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also { bmp ->
+                                    Canvas(bmp).drawColor(AndroidColor.WHITE)
+                                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                                }
+                            }
+                        }
+                    }
+                }
+                DocumentKind.CBZ -> {
+                    val stream = when (uri.scheme) {
+                        "file" -> uri.path?.let { File(it).inputStream() }
+                        else -> context.contentResolver.openInputStream(uri)
+                    } ?: return null
+                    var firstEntryName: String? = null
+                    stream.use { raw ->
+                        ZipInputStream(raw).use { zip ->
+                            var entry = zip.nextEntry
+                            while (entry != null) {
+                                if (!entry.isDirectory && DocumentKind.isImageEntry(entry.name)) {
+                                    if (firstEntryName == null || entry.name < firstEntryName!!) {
+                                        firstEntryName = entry.name
+                                    }
+                                }
+                                entry = zip.nextEntry
+                            }
+                        }
+                    }
+                    val target = firstEntryName ?: return null
+                    val stream2 = when (uri.scheme) {
+                        "file" -> uri.path?.let { File(it).inputStream() }
+                        else -> context.contentResolver.openInputStream(uri)
+                    } ?: return null
+                    stream2.use { raw ->
+                        ZipInputStream(raw).use { zip ->
+                            var entry = zip.nextEntry
+                            while (entry != null) {
+                                if (!entry.isDirectory && entry.name == target) {
+                                    val bytes = zip.readBytes()
+                                    return@runCatching BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                }
+                                entry = zip.nextEntry
+                            }
+                        }
+                    }
+                    null
+                }
+            }
+        }.getOrNull() ?: return null
+        return runCatching {
+            file.outputStream().use { bitmap?.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+            file.absolutePath
+        }.getOrNull()
     }
 
     /**

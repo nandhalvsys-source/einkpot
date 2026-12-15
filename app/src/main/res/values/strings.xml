@@ -1,7 +1,7 @@
-<resources>
+﻿<resources>
     <string name="reader_sync_furthest_known">Furthest read</string>
     <string name="reader_sync_take_furthest">Go to furthest</string>
-    <string name="app_name" translatable="false">Liseur</string>
+    <string name="app_name" translatable="false">Einkpot</string>
 
     <string name="sort_recent">Recent</string>
     <string name="sort_title">Title</string>
@@ -9,7 +9,7 @@
     <string name="sort_added">Recently added</string>
     <string name="sort_normal">Reverse the order</string>
     <string name="sort_reversed">Back to the usual order</string>
-    <string name="library_title" translatable="false">Liseur</string>
+    <string name="library_title" translatable="false">Einkpot</string>
     <plurals name="library_book_count">
         <item quantity="one">%d book</item>
         <item quantity="other">%d books</item>
@@ -17,7 +17,7 @@
     <string name="add_book">Add a book</string>
     <string name="add_folder">Add a folder</string>
     <string name="add_books">Add books</string>
-    <string name="add_folder_hint">Pick a folder of EPUBs. Liseur adds new books that appear in it.</string>
+    <string name="add_folder_hint">Pick a folder of EPUBs. Einkpot adds new books that appear in it.</string>
     <string name="library_folders">Watched folders</string>
     <string name="library_folders_empty">No folders are being watched.</string>
     <plurals name="library_folders_count">
@@ -26,7 +26,7 @@
     </plurals>
     <string name="remove_folder">Remove folder</string>
     <string name="remove_folder_a11y">Remove %1$s</string>
-    <string name="remove_folder_warning">Liseur will stop watching “%1$s”. Books found only in this folder leave your library. No files are deleted.</string>
+    <string name="remove_folder_warning">Einkpot will stop watching “%1$s”. Books found only in this folder leave your library. No files are deleted.</string>
     <string name="add_book_hint">Pick a single EPUB from your device or your cloud storage.</string>
     <string name="connect_server_hint">Browse calibre-web, Komga, liseur-sync or any OPDS catalog.</string>
     <string name="search_books">Search books</string>
@@ -120,7 +120,7 @@
     <string name="welcome_browse_free_books">Browse free books</string>
     <string name="welcome_browse_free_books_hint">Discover free public-domain reads.</string>
     <string name="welcome_try_sample_book">Try a sample book</string>
-    <string name="welcome_try_sample_book_hint">Open a sample and explore Liseur first.</string>
+    <string name="welcome_try_sample_book_hint">Open a sample and explore Einkpot first.</string>
     <string name="welcome_more_ways">More ways to add books</string>
     <string name="welcome_connect_library">Connect a library</string>
     <string name="welcome_connect_library_hint">Calibre, BookOrbit, OPDS and more.</string>
@@ -162,7 +162,7 @@
     <string name="endpaper_time_spent">%s with this book</string>
     <string name="reader_contents">Contents</string>
     <string name="reader_open_failed">Couldn\'t open this book</string>
-    <string name="reader_open_drm_protected">This book is DRM-protected and can\'t be opened in Liseur</string>
+    <string name="reader_open_drm_protected">This book is DRM-protected and can\'t be opened in Einkpot</string>
     <string name="dismiss">Dismiss</string>
 
     <!-- Reading chrome footer: time/pages left, page number, or percent. -->
@@ -275,12 +275,12 @@
     <string name="liseur_sync_token_help">Create one on the server with “liseur-sync admin mint-token”, then paste the secret here.</string>
     <!-- Low-confidence title/author match on liseur-sync; sync waits for a yes. -->
     <string name="sync_server_same_book_title">Is this the same book?</string>
-    <string name="sync_server_same_book_detail">Your server matched these by title and author only. Two translations or editions can share both, so Liseur does not sync them until you confirm.</string>
+    <string name="sync_server_same_book_detail">Your server matched these by title and author only. Two translations or editions can share both, so Einkpot does not sync them until you confirm.</string>
     <string name="sync_server_same_book_yes">Same book</string>
     <string name="sync_server_same_book_no">Different</string>
     <plurals name="sync_server_ambiguous">
-        <item quantity="one">One book matches more than one book on your server. Liseur left it alone rather than guess. If they are the same book, merge them on the server.</item>
-        <item quantity="other">%1$d books match more than one book on your server. Liseur left them alone rather than guess. If they are the same book, merge them on the server.</item>
+        <item quantity="one">One book matches more than one book on your server. Einkpot left it alone rather than guess. If they are the same book, merge them on the server.</item>
+        <item quantity="other">%1$d books match more than one book on your server. Einkpot left them alone rather than guess. If they are the same book, merge them on the server.</item>
     </plurals>
     <string name="server_account">Book server</string>
     <string name="server_connected" formatted="true">Connected to %1$s as %2$s</string>
@@ -312,10 +312,10 @@
     <string name="server_tagline_custom">An OPDS catalog, a KOReader sync server, or both</string>
     <string name="server_section_sync">Reading positions</string>
     <string name="server_api_key">API key</string>
-    <string name="server_api_key_help">In Komga, open your account settings and create an API key. Pasting the whole page address is fine; Liseur finds the server from it.</string>
+    <string name="server_api_key_help">In Komga, open your account settings and create an API key. Pasting the whole page address is fine; Einkpot finds the server from it.</string>
     <string name="server_url">Server address</string>
     <string name="server_url_opds">OPDS catalog address</string>
-    <string name="server_custom_catalog_help">The address of your OPDS catalog. The top of it is enough: Liseur follows the shelves down to your books. Leave it empty to use this connection for reading positions only.</string>
+    <string name="server_custom_catalog_help">The address of your OPDS catalog. The top of it is enough: Einkpot follows the shelves down to your books. Leave it empty to use this connection for reading positions only.</string>
     <string name="server_custom_credentials_help">Leave the username and password empty if the catalog is open to everyone.</string>
     <string name="server_custom_kosync_help">A KOReader sync (kosync) server, which keeps your place in a book across devices. Leave it empty if you only want to browse.</string>
     <string name="server_custom_kosync_section">KOReader sync (optional)</string>
@@ -363,8 +363,8 @@
     <string name="server_error_rate_limited">Too many attempts. Wait a moment and try again.</string>
     <string name="server_error_unreachable">The server did not answer. Check the address and that you are online.</string>
     <string name="server_error_https">The server did not answer over a secure connection.</string>
-    <string name="server_error_local_network">Android is blocking Liseur from reaching servers on this network. Allow it access to nearby devices to connect.</string>
-    <string name="server_local_network_blocked">Android is blocking Liseur from reaching this server on your network. Allow it access to nearby devices.</string>
+    <string name="server_error_local_network">Android is blocking Einkpot from reaching servers on this network. Allow it access to nearby devices to connect.</string>
+    <string name="server_local_network_blocked">Android is blocking Einkpot from reaching this server on your network. Allow it access to nearby devices.</string>
     <string name="server_local_network_retry">Allow access</string>
     <string name="server_local_network_settings">Open app settings</string>
     <string name="server_no_download_right">This account is not allowed to download books. Ask whoever runs the server to tick \"Allow Downloads\" for your user in calibre-web, then check again.</string>
@@ -384,7 +384,7 @@
     <string name="calibre_hide_advanced">Hide advanced</string>
     <string name="calibre_token">Kobo sync token or URL</string>
     <string name="calibre_save_token">Save token</string>
-    <string name="calibre_token_help">Liseur normally picks this up for you. If reading positions are not syncing, paste the Kobo sync URL from your calibre-web profile page here.</string>
+    <string name="calibre_token_help">Einkpot normally picks this up for you. If reading positions are not syncing, paste the Kobo sync URL from your calibre-web profile page here.</string>
     <string name="server_password_storage_note">Stored encrypted on this device and sent to the server with each request.</string>
     <string name="server_custom_storage_note">Stored encrypted on this device. The KOReader sync password never leaves it.</string>
     <string name="server_custom_kosync_storage_note">Stored encrypted on this device. The KOReader sync password never leaves it.</string>
@@ -443,8 +443,8 @@
     <string name="server_sync_malformed">The server answered with something unexpected; positions will sync later.</string>
     <string name="server_sync_stale_identity">The server’s book identity changed; sync will retry.</string>
     <string name="server_sync_position_unresolved">This book’s saved place needs verification or a choice in the reader before it can sync.</string>
-    <string name="server_sync_status_unresolved">BookOrbit did not confirm the status change. Make a new read or unread choice in Liseur to replace it.</string>
-    <string name="server_sync_local_network">Android is blocking Liseur from reaching this server on your network, so positions did not sync.</string>
+    <string name="server_sync_status_unresolved">BookOrbit did not confirm the status change. Make a new read or unread choice in Einkpot to replace it.</string>
+    <string name="server_sync_local_network">Android is blocking Einkpot from reaching this server on your network, so positions did not sync.</string>
     <string name="server_sync_server_error">The server ran into trouble; positions will sync later.</string>
     <string name="server_sync_never">Reading positions have not synced yet.</string>
     <string name="server_sync_last">Reading positions synced %1$s</string>
@@ -648,7 +648,7 @@
     <string name="remove_copy_warning">The downloaded copy of “%1$s” will be removed from this device. You can download it again from the server.</string>
     <string name="remove">Remove</string>
     <string name="delete_from_server_failed">Could not delete “%1$s” from the server.</string>
-    <string name="delete_local_failed">Could not delete the file for “%1$s”. Liseur may only be allowed to read that folder. Add it again to grant deletion.</string>
+    <string name="delete_local_failed">Could not delete the file for “%1$s”. Einkpot may only be allowed to read that folder. Add it again to grant deletion.</string>
     <string name="account_translation_clear_before_removal_failed">Could not save the request to clear translations from your account. “%1$s” was not removed; try again.</string>
     <string name="delete">Delete</string>
 
@@ -715,7 +715,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="settings_dynamic_color">Colours from your wallpaper</string>
-    <string name="settings_dynamic_color_detail">Use the system palette instead of Liseur\'s own paper-and-ink one.</string>
+    <string name="settings_dynamic_color_detail">Use the system palette instead of Einkpot\'s own paper-and-ink one.</string>
     <string name="settings_reading_appearance">Reading appearance</string>
     <string name="settings_reading_appearance_detail">Theme, typeface, size and spacing for the page itself. Also on the “Aa” button while you read.</string>
     <string name="settings_reading_appearance_current">%1$s theme. Also on the “Aa” button while you read.</string>
@@ -874,13 +874,13 @@
     <string name="reader_font_add">Add a font…</string>
     <string name="reader_font_remove">Remove %1$s</string>
     <string name="reader_font_remove_title">Remove %1$s?</string>
-    <string name="reader_font_remove_body">The font file is deleted from Liseur. Books reading in it fall back to the default for now; add the same file again and they go back to it.</string>
+    <string name="reader_font_remove_body">The font file is deleted from Einkpot. Books reading in it fall back to the default for now; add the same file again and they go back to it.</string>
     <string name="reader_font_remove_confirm">Remove</string>
     <string name="reader_font_imported">%1$s added</string>
     <string name="reader_font_already_present">%1$s is already in your fonts</string>
     <string name="reader_font_error_not_a_font">That file is not a TrueType or OpenType font</string>
     <string name="reader_font_error_too_large">That file is too large to be a font</string>
-    <string name="reader_font_error_too_many">You already have the most fonts Liseur will hold</string>
+    <string name="reader_font_error_too_many">You already have the most fonts Einkpot will hold</string>
     <string name="reader_font_error_unreadable">That file could not be read</string>
     <string name="reader_font_error_storage">The font could not be saved</string>
     <string name="reader_font_error_remove">The font could not be removed</string>
@@ -1088,7 +1088,7 @@
     <string name="settings_backup_restored_settings">Backup restored.</string>
     <string name="settings_backup_error_file">Could not open or save this backup file.</string>
     <string name="settings_backup_error_invalid">This is not a valid backup, or the file is damaged.</string>
-    <string name="settings_backup_error_version">This version of Liseur cannot read this backup.</string>
+    <string name="settings_backup_error_version">This version of Einkpot cannot read this backup.</string>
     <string name="settings_backup_error_size">This backup is too large to restore.</string>
     <string name="settings_backup_error_storage">The backup could not be prepared in device storage.</string>
     <string name="settings_backup_error_restore">The backup could not be restored.</string>
@@ -1166,29 +1166,29 @@
     <string name="settings_search_no_results">No setting matches “%1$s”.</string>
     <string name="settings_about">About</string>
     <string name="about_title">About</string>
-    <string name="about_open">About Liseur</string>
+    <string name="about_open">About Einkpot</string>
     <string name="about_author">Made with \u2763\ufe0f by Chmouel Boudjnah</string>
-    <string name="about_sponsor">Support Liseur</string>
+    <string name="about_sponsor">Support Einkpot</string>
     <string name="support_settings_summary">Sponsor the project or help spread the word</string>
     <string name="support_card_title">Reader\'s Card</string>
     <string name="support_card_date">Date</string>
     <string name="support_card_book">Book</string>
     <string name="support_card_empty">Waiting for your first book</string>
-    <string name="support_headline">Keep Liseur free</string>
-    <string name="support_note">I build Liseur in my spare time. If it has found a place on your shelf, a donation helps me spend more time on it.</string>
+    <string name="support_headline">Keep Einkpot free</string>
+    <string name="support_note">I build Einkpot in my spare time. If it has found a place on your shelf, a donation helps me spend more time on it.</string>
     <string name="support_github">Sponsor on GitHub</string>
     <string name="support_stamp">Supporter</string>
     <string name="support_stamp_ink">Stamp card</string>
     <string name="support_stamp_clear">Clear stamp</string>
     <string name="support_stamp_hint">Tap anywhere on the card to stamp it</string>
     <string name="support_ways">Other ways to help</string>
-    <string name="support_rate">Rate Liseur</string>
+    <string name="support_rate">Rate Einkpot</string>
     <string name="support_rate_detail">Help readers find it on Google Play</string>
     <string name="support_star">Star on GitHub</string>
     <string name="support_star_detail">Help others discover the project</string>
     <string name="support_share">Share with a friend</string>
     <string name="support_share_detail">Send a link to someone who reads EPUBs</string>
-    <string name="support_share_text">Try Liseur, a free, open-source EPUB reader for Android: %1$s</string>
+    <string name="support_share_text">Try Einkpot, a free, open-source EPUB reader for Android: %1$s</string>
     <string name="support_report">Report a bug</string>
     <string name="support_report_detail">Tell me what went wrong on GitHub</string>
     <string name="about_quote_attribution">\u2014 %1$s</string>
@@ -1196,9 +1196,9 @@
     <string name="about_version">Version %1$s (%2$d)</string>
     <string name="about_source">Source code</string>
     <string name="about_licences">Open-source licences</string>
-    <string name="about_star_prompt">If you like Liseur, give it a star on GitHub \u2b50\ufe0f</string>
-    <string name="about_licence_line">Liseur is free software under the MIT licence.</string>
-    <string name="licences_intro">Liseur is built entirely from free and open-source components.</string>
+    <string name="about_star_prompt">If you like Einkpot, give it a star on GitHub \u2b50\ufe0f</string>
+    <string name="about_licence_line">Einkpot is free software under the MIT licence.</string>
+    <string name="licences_intro">Einkpot is built entirely from free and open-source components.</string>
     <string name="licences_read">%1$s: read it</string>
     <string name="read_book">Read</string>
     <string name="book_actions">Book actions</string>
@@ -1218,11 +1218,11 @@
     <string name="catalog_failed_malformed">Your server answered with something unexpected. Showing the saved catalog.</string>
     <string name="catalog_failed_insecure">This server needs an https:// address. Showing the saved catalog.</string>
     <string name="catalog_failed_server_error">Your server ran into trouble. Showing the saved catalog.</string>
-    <string name="catalog_failed_local_network">Android is blocking Liseur from reaching servers on this network. Showing the saved catalog.</string>
+    <string name="catalog_failed_local_network">Android is blocking Einkpot from reaching servers on this network. Showing the saved catalog.</string>
     <string name="catalog_retry">Try again</string>
     <string name="catalog_reconnect">Reconnect</string>
-    <string name="catalog_partial">Liseur could not read all of this catalog, so only part of it is shown here.</string>
-    <string name="catalog_partial_narrowable">Liseur could not read all of this catalog, so only part of it is shown here. Pointing Liseur at a single shelf instead of the whole catalog usually brings in the rest.</string>
+    <string name="catalog_partial">Einkpot could not read all of this catalog, so only part of it is shown here.</string>
+    <string name="catalog_partial_narrowable">Einkpot could not read all of this catalog, so only part of it is shown here. Pointing Einkpot at a single shelf instead of the whole catalog usually brings in the rest.</string>
     <string name="catalog_partial_change">Book server</string>
     <string name="catalog_partial_dismiss">Dismiss</string>
     <string name="state_finished">Finished</string>
@@ -1275,7 +1275,7 @@
     <string name="reading_stats_time_left_note">At the pace you have been reading</string>
     <string name="reading_stats_book_elsewhere">Read on another device</string>
     <string name="reading_stats_empty_title">Nothing recorded yet.</string>
-    <string name="reading_stats_empty_detail">Liseur starts tracking reading time when you open a book. Earlier reading isn\'t included because there\'s no way to measure it.</string>
+    <string name="reading_stats_empty_detail">Einkpot starts tracking reading time when you open a book. Earlier reading isn\'t included because there\'s no way to measure it.</string>
     <string name="reading_stats_book_empty">You have not read any of this one yet.</string>
     <string name="reading_stats_last_read_label">Last read</string>
     <string name="reading_stats_started_label">Started</string>
@@ -1404,7 +1404,7 @@
     <string name="widget_cover_label">Current cover</string>
     <string name="widget_cover_description">The cover of the book you are reading</string>
     <string name="widget_empty_title">Nothing on the shelf yet</string>
-    <string name="widget_empty_detail">Open a book in Liseur and its cover will appear here.</string>
+    <string name="widget_empty_detail">Open a book in Einkpot and its cover will appear here.</string>
     <string name="widget_library_label">Your books</string>
     <string name="widget_library_description">Browse the covers of books in your library</string>
     <string name="widget_previous_books">Previous books</string>
@@ -1413,8 +1413,8 @@
     <string name="reader_footnote">Note</string>
     <string name="reader_footnote_dismiss">Close note</string>
     <string name="reader_footnote_go_to">Go to note</string>
-    <string name="reader_external_link_title">Leave Liseur?</string>
-    <string name="reader_external_link_body">This link opens %1$s in your browser. Liseur will not follow it for you.</string>
+    <string name="reader_external_link_title">Leave Einkpot?</string>
+    <string name="reader_external_link_body">This link opens %1$s in your browser. Einkpot will not follow it for you.</string>
     <string name="reader_external_link_open">Open</string>
     <string name="reader_external_link_failed">No app on this device can open that link.</string>
     <string name="server_sync_bookorbit">Reading positions and read status sync for verified EPUBs. Annotations do not.</string>
@@ -1832,7 +1832,7 @@
     <string name="companion_setup">Choose a server and a model for the reading companion.</string>
     <string name="companion_setup_action">Set up</string>
     <string name="companion_first_chapter">This is the start of the book, so there is nothing earlier to look in.</string>
-    <string name="companion_unplaced">Liseur could not tell which chapter this is, so it cannot tell which chapters came before.</string>
+    <string name="companion_unplaced">Einkpot could not tell which chapter this is, so it cannot tell which chapters came before.</string>
     <string name="companion_not_a_name">Select a name, a few words at most.</string>
     <string name="companion_loading_reading">Finding earlier text…</string>
     <string name="companion_loading_asking">Looking through earlier text…</string>
@@ -1864,7 +1864,7 @@
     <string name="companion_failed_cancelled">Lookup cancelled.</string>
     <string name="companion_failed_key">The server refused the key. Check it in External services and API keys.</string>
     <string name="companion_failed_rate_limited">The server is busy. Try again in a moment.</string>
-    <string name="companion_failed_local_network">Liseur needs permission to reach this server on your local network.</string>
+    <string name="companion_failed_local_network">Einkpot needs permission to reach this server on your local network.</string>
     <string name="companion_failed_network">Could not reach the server.</string>
     <string name="companion_failed_model_missing">The server does not have the chosen model. Choose another in Settings.</string>
     <string name="companion_failed_server">The server could not answer.</string>
@@ -2027,7 +2027,7 @@
     <string name="story_no_summary">No summary in this recap</string>
     <string name="story_unreadable">The recap could not be read</string>
     <string name="story_go">Go to chapter: %1$s</string>
-    <string name="story_go_unavailable">Liseur cannot tell exactly where this chapter starts.</string>
+    <string name="story_go_unavailable">Einkpot cannot tell exactly where this chapter starts.</string>
     <string name="story_so_far">So far</string>
     <string name="story_earlier">Earlier chapters</string>
     <string name="story_covers_first">Covers chapter 1</string>
@@ -2071,7 +2071,7 @@
         <item quantity="one">Chapter %1$s has no recap yet</item>
         <item quantity="other">Chapters %1$s have no recap yet</item>
     </plurals>
-    <string name="story_consent">Liseur can send the text of the chapter before your place to %1$s to recap it, and send the chapter recaps to write the story so far. Once you allow it, Story does this on its own.</string>
+    <string name="story_consent">Einkpot can send the text of the chapter before your place to %1$s to recap it, and send the chapter recaps to write the story so far. Once you allow it, Story does this on its own.</string>
     <plurals name="story_waiting">
         <item quantity="one">%d more chapter waiting</item>
         <item quantity="other">%d more chapters waiting</item>
@@ -2131,7 +2131,7 @@
     <string name="whole_book_prepare_detail">Save this book’s translation for offline reading. First, check what still needs translating.</string>
     <string name="whole_book_cancel_check">Cancel check</string>
     <string name="whole_book_try_again">Try again</string>
-    <string name="whole_book_consent">Missing sentences and their context will be sent to the selected AI service. Charges may apply. After an interruption or a passing service error, translation continues on its own when you open Liseur, until you pause or delete it. A request that is sent again may be charged twice. Sentences that cannot be translated stay in the original language.</string>
+    <string name="whole_book_consent">Missing sentences and their context will be sent to the selected AI service. Charges may apply. After an interruption or a passing service error, translation continues on its own when you open Einkpot, until you pause or delete it. A request that is sent again may be charged twice. Sentences that cannot be translated stay in the original language.</string>
     <string name="whole_book_details">Details</string>
     <string name="whole_book_manage">Manage translation</string>
     <string name="whole_book_saved_progress">Saved: %1$s / %2$s sentences</string>
@@ -2148,10 +2148,10 @@
     <string name="whole_book_read_hint">To read translated, select text in the book, choose Translate, then Translate page. Offline reading requires the same service, model, languages and options used to save it.</string>
     <string name="whole_book_ineligible">Choose a configured AI service in Translation settings. Whole-book translation is not available with the on-device translator.</string>
     <string name="whole_book_file_unsupported">Whole-book translation is available only for downloaded, reflowable EPUBs.</string>
-    <string name="whole_book_reason_network">The network connection was lost. Translation continues when you open Liseur, or tap Resume.</string>
+    <string name="whole_book_reason_network">The network connection was lost. Translation continues when you open Einkpot, or tap Resume.</string>
     <string name="whole_book_reason_rate">The service limited requests. Wait before resuming.</string>
-    <string name="whole_book_reason_timeout">Android’s background time limit was reached. Translation continues when you open Liseur, or tap Resume.</string>
-    <string name="whole_book_reason_interrupted">The app or background job stopped. Saved sentences are kept. Translation continues when you open Liseur, or tap Resume.</string>
+    <string name="whole_book_reason_timeout">Android’s background time limit was reached. Translation continues when you open Einkpot, or tap Resume.</string>
+    <string name="whole_book_reason_interrupted">The app or background job stopped. Saved sentences are kept. Translation continues when you open Einkpot, or tap Resume.</string>
     <string name="whole_book_reason_service">The service could not continue. Check its credentials, model and quota before resuming.</string>
     <string name="whole_book_reason_code">The service answered with error %d.</string>
     <string name="whole_book_reason_storage">The book or its saved translations could not be read or written. Check the file and available storage before resuming.</string>
@@ -2212,7 +2212,7 @@
     <string name="selection_icon_check">Checkmark</string>
     <string name="selection_add_website">Add website action</string>
     <string name="selection_url_template">Search URL</string>
-    <string name="selection_url_help">Tap a placeholder to add it: {text} is the selection, {page} and {pages} are Liseur pages, not printed ones. Example: https://example.org/search?q={text}</string>
+    <string name="selection_url_help">Tap a placeholder to add it: {text} is the selection, {page} and {pages} are Einkpot pages, not printed ones. Example: https://example.org/search?q={text}</string>
     <string name="selection_url_invalid">Enter an HTTPS URL with a placeholder such as {text} after the hostname and no username or password.</string>
     <string name="selection_insert_placeholder">Insert %1$s</string>
     <string name="selection_ask_ai_reading">I’m reading “%1$s”.</string>
@@ -2494,7 +2494,7 @@
     <string name="vocabulary_selection_too_long">Select a word or short phrase.</string>
     <string name="vocabulary_reminders">Daily review reminder</string>
     <string name="vocabulary_reminder_message">You have words ready to review.</string>
-    <string name="vocabulary_reminder_permission">Allow Liseur notifications in Android settings, then turn on the reminder here.</string>
+    <string name="vocabulary_reminder_permission">Allow Einkpot notifications in Android settings, then turn on the reminder here.</string>
     <string name="vocabulary_tab_review">Review</string>
     <string name="vocabulary_tab_words">Words</string>
     <string name="vocabulary_tab_stats">Stats</string>
@@ -2519,7 +2519,7 @@
     <string name="vocabulary_note_help">An example, association, or memory aid.</string>
     <string name="vocabulary_discard_changes">Your changes to this card will be lost.</string>
     <string name="book_metadata_edit_title">Edit details</string>
-    <string name="book_metadata_edit_scope_note">Changes apply in Liseur. Shared and saved EPUB files keep their original metadata.</string>
+    <string name="book_metadata_edit_scope_note">Changes apply in Einkpot. Shared and saved EPUB files keep their original metadata.</string>
     <string name="book_metadata_cover_label">Cover</string>
     <string name="book_metadata_choose_cover">Choose cover</string>
     <string name="book_metadata_remove_cover">Remove cover</string>

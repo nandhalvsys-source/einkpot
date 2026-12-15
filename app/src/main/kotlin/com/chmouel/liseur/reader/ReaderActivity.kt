@@ -179,6 +179,18 @@ class ReaderActivity : FragmentActivity() {
             finish()
             return
         }
+        if (DocumentKind.detect(this, incoming.toString()) != null) {
+            val docId = intent.getStringExtra(EXTRA_ID) ?: url.toString()
+            startActivity(DocumentReaderActivity.intent(this, incoming.toString(), docId))
+            finish()
+            return
+        }
+        if (AudioKind.isAudio(this, incoming.toString())) {
+            val audioId = intent.getStringExtra(EXTRA_ID) ?: url.toString()
+            startActivity(AudiobookActivity.intent(this, incoming.toString(), audioId))
+            finish()
+            return
+        }
 
         if (fromLibrary != null) {
             target = OpenTarget(
@@ -269,6 +281,7 @@ class ReaderActivity : FragmentActivity() {
                 LiseurTheme(
                     darkTheme = appIsDark,
                     dynamicColor = settings.dynamicColor,
+                    appThemeStyle = settings.appThemeStyle,
                     eInk = LocalEInk.current,
                     colorEInk = settings.colorEInk,
                     readingPage = readingPage,

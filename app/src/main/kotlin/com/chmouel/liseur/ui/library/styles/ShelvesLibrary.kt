@@ -134,7 +134,7 @@ internal fun ShelvesLibrary(
     }
     val onShelf = !state.isSearchActive && !state.filters.archived
     val backdrop = state.layout.shelfBackdrop
-    val art = if (LocalEInk.current) null else rememberShelfArt(backdrop, state.layout.shelfTone)
+    val art: ShelfArt? = null
     val finished = state.framedCovers
     // The hero comes and goes with the grouping; without this the list
     // stays anchored on the first shelf and the hero lands off-screen.
@@ -518,7 +518,7 @@ private fun ShelfBookTile(
     val haptics = LocalHapticFeedback.current
     val state = bookStateDescription(book, download)
     val label = listOfNotNull(book.displayTitle, book.displayAuthor).joinToString(", ")
-    val coverShape = RoundedCornerShape(2.dp)
+    val coverShape = MaterialTheme.shapes.extraSmall
 
     Box(
         modifier = modifier
@@ -548,10 +548,10 @@ private fun ShelfBookTile(
                         if (eInk) {
                             Modifier
                         } else {
-                            Modifier.shadow(
-                                elevation = 7.dp,
+                            Modifier.border(
+                                width = 1.dp,
+                                color = MaterialTheme.colorScheme.outline,
                                 shape = coverShape,
-                                clip = false,
                             )
                         },
                     ),

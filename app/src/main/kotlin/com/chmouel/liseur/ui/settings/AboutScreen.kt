@@ -243,26 +243,13 @@ fun AboutScreen(
 
 @Composable
 private fun LogoBlock(modifier: Modifier = Modifier) {
-    val isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(
-            painter = painterResource(
-                if (isDark) {
-                    R.drawable.ic_brand_emblem_night_transparent
-                } else {
-                    R.drawable.ic_brand_emblem_transparent
-                },
-            ),
-            contentDescription = null,
-            modifier = Modifier.size(120.dp),
-        )
         Text(
             text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(top = 20.dp),
         )
         Text(
             text = stringResource(R.string.about_tagline),

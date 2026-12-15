@@ -210,9 +210,9 @@ internal fun LibraryActionCard(
     val activate = onClick
 
     val shape = when (prominence) {
-        ActionCardProminence.PRIMARY -> RoundedCornerShape(24.dp)
-        ActionCardProminence.SECONDARY -> RoundedCornerShape(20.dp)
-        ActionCardProminence.COMPACT -> RoundedCornerShape(16.dp)
+        ActionCardProminence.PRIMARY -> MaterialTheme.shapes.large
+        ActionCardProminence.SECONDARY -> MaterialTheme.shapes.medium
+        ActionCardProminence.COMPACT -> MaterialTheme.shapes.small
     }
 
     val containerColor = when {
@@ -222,15 +222,11 @@ internal fun LibraryActionCard(
             ActionCardProminence.COMPACT -> MaterialTheme.colorScheme.surfaceContainerLow
         }
         prominence == ActionCardProminence.PRIMARY ->
-            if (dark) HeroCardDark else HeroCardLight
+            palette?.card ?: MaterialTheme.colorScheme.surfaceContainerHigh
         prominence == ActionCardProminence.SECONDARY ->
             palette?.card ?: MaterialTheme.colorScheme.surfaceContainer
         else ->
-            if (dark) {
-                palette?.card?.copy(alpha = 0.72f) ?: MaterialTheme.colorScheme.surfaceContainerLow
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLow
-            }
+            palette?.card?.copy(alpha = 0.85f) ?: MaterialTheme.colorScheme.surfaceContainerLow
     }
 
     val border = when {
@@ -238,23 +234,21 @@ internal fun LibraryActionCard(
             width = if (prominence == ActionCardProminence.PRIMARY) 2.dp else 1.dp,
             color = MaterialTheme.colorScheme.outline,
         )
-        prominence == ActionCardProminence.PRIMARY ->
-            if (dark) null else BorderStroke(1.dp, HeroBorderLight)
+        prominence == ActionCardProminence.PRIMARY -> BorderStroke(
+            width = 2.dp,
+            color = palette?.cardBorder ?: MaterialTheme.colorScheme.outline,
+        )
         palette != null -> BorderStroke(
             width = 1.dp,
-            color = if (prominence == ActionCardProminence.COMPACT && !dark) {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-            } else {
-                palette.cardBorder
-            },
+            color = palette.cardBorder,
         )
-        else -> null
+        else -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     }
 
     val badgeColor = when {
         eInk -> MaterialTheme.colorScheme.secondaryContainer
         prominence == ActionCardProminence.PRIMARY ->
-            if (dark) HeroBadgeDark else HeroBadgeLight
+            palette?.accent ?: MaterialTheme.colorScheme.primary
         palette != null -> palette.pill
         else -> MaterialTheme.colorScheme.secondaryContainer
     }
@@ -262,30 +256,17 @@ internal fun LibraryActionCard(
     val badgeContentColor = when {
         eInk -> MaterialTheme.colorScheme.onSecondaryContainer
         prominence == ActionCardProminence.PRIMARY ->
-            if (dark) HeroInkDark else HeroIconLight
+            palette?.onAccent ?: MaterialTheme.colorScheme.onPrimary
         palette != null -> palette.onPill
         else -> MaterialTheme.colorScheme.onSecondaryContainer
     }
 
-    val titleColor = when {
-        eInk -> MaterialTheme.colorScheme.onSurface
-        prominence == ActionCardProminence.PRIMARY ->
-            if (dark) HeroInkDark else HeroInkLight
-        else -> MaterialTheme.colorScheme.onSurface
-    }
-
-    val hintColor = when {
-        eInk -> MaterialTheme.colorScheme.onSurfaceVariant
-        prominence == ActionCardProminence.PRIMARY ->
-            if (dark) HeroSubtitleDark else HeroSubtitleLight
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    val chevronColor = when {
-        eInk -> MaterialTheme.colorScheme.onSurfaceVariant
-        prominence == ActionCardProminence.PRIMARY ->
-            if (dark) HeroInkDark else HeroInkLight
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    val titleColor = MaterialTheme.colorScheme.onSurface
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val chevronColor = if (prominence == ActionCardProminence.PRIMARY) {
+        palette?.accent ?: MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
 
     val minHeight = when (prominence) {
@@ -516,12 +497,7 @@ internal fun EmptyLibrary(
     LibraryEmptyState(
         title = stringResource(R.string.welcome_title),
         subtitle = stringResource(R.string.welcome_subtitle),
-        art = { available ->
-            WelcomeHeroEmblem(
-                darkMark = darkMark,
-                height = heroHeight(available),
-            )
-        },
+        art = {},
         modifier = modifier,
     ) {
         LibraryActionCard(
@@ -608,11 +584,6 @@ private fun WelcomeHeroEmblem(
 
     val appName = stringResource(R.string.app_name)
     val helloLabel = stringResource(R.string.welcome_emblem_hello)
-    val emblemRes = if (darkMark) {
-        R.drawable.ic_brand_emblem_night_transparent
-    } else {
-        R.drawable.ic_brand_emblem_transparent
-    }
 
     val bubbleColors = remember(palette, darkMark, eInk) {
         emblemHelloBubbleColors(palette, darkMark, eInk)
@@ -636,14 +607,6 @@ private fun WelcomeHeroEmblem(
             },
         contentAlignment = Alignment.Center,
     ) {
-        Image(
-            painter = painterResource(emblemRes),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(height),
-        )
 
         val fontScale = LocalDensity.current.fontScale
         val bubbles = if (height >= 150.dp && fontScale <= 1.15f) {
