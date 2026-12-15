@@ -54,7 +54,7 @@ enum class LibraryScope(val id: String) {
     companion object {
         val Default = DETAILED
 
-        fun fromId(id: String?): LibraryScope = entries.firstOrNull { it.id == id } ?: Default
+        fun fromId(id: String?): LibraryScope = DETAILED
     }
 }
 
@@ -124,8 +124,8 @@ data class LibraryLayout(
     /** Whether Home shows a vocabulary word due for review. */
     val homeVocabulary: Boolean = true,
 ) {
-    /** Whether the app draws its five-tab bar around the library, as opposed to the library alone. */
-    val tabs: Boolean get() = scope == LibraryScope.DETAILED
+    /** Always Detailed view: five-tab app (Home, Library, Series, Stats, Settings). */
+    val tabs: Boolean get() = true
 }
 
 /** What a shelf in [LibraryStyle.SHELVES] is labelled with. */

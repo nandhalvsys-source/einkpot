@@ -209,17 +209,6 @@ fun SettingsScreen(
                         label = { it.displayName },
                         onSelected = onAppThemeStyle,
                     )
-                    RowDivider()
-                    ChipRow(
-                        title = stringResource(R.string.settings_library_layout),
-                        subtitle = stringResource(R.string.settings_library_layout_detail),
-                        options = LibraryScope.entries,
-                        selected = settings.libraryLayout.scope,
-                        label = { stringResource(it.label) },
-                        onSelected = onLibraryScope,
-                        modifier = Modifier.settingsAnchor(SettingsEntries.LibraryScope),
-                        icon = { Icon(Icons.Outlined.SpaceDashboard, contentDescription = null) },
-                    )
                 }
 
                 SettingsGroup(stringResource(R.string.settings_reading)) {
